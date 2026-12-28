@@ -371,4 +371,3 @@ class Unified3Plus1Kernel:
             "escalations_received": len(self.escalation_log),
             "children": {k: v.get_fractal_tree() for k, v in self.sub_kernels.items()},
         }
-
