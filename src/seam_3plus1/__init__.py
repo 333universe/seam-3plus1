@@ -25,6 +25,8 @@ from .holon_engine import (
     TopologicalDiscoveryAdapter,
     TopologicalHolonEngine,
 )
+from .llm_adapter import OpenAICompatibleAdapter
+from .orchestrator import AgentNode, AgentSwarmRouter, TurnTelemetry
 
 __all__ = [
     "DAMPING_FACTOR",
@@ -45,5 +47,8 @@ __all__ = [
     "EMATelemetryNormalizer",
     "TopologicalDiscoveryAdapter",
     "TopologicalHolonEngine",
+    "OpenAICompatibleAdapter",
+    "AgentNode",
+    "AgentSwarmRouter",
+    "TurnTelemetry",
 ]
-
