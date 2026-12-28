@@ -82,9 +82,13 @@ class TopologicalDiscoveryAdapter(BaseDomainAdapter):
         self.latest_report = latest_report or {}
         self.step_gain = step_gain
         self._prev_betti: Optional[Tuple[int, int, int]] = None
+        self._pending_promoted_count = len(self.latest_report.get("promoted_holons", []))
+        self._pending_void_alert = self.latest_report.get("void_alert")
 
     def update_report(self, report: Dict[str, Any]) -> None:
         self.latest_report = report
+        self._pending_promoted_count = len(report.get("promoted_holons", []))
+        self._pending_void_alert = report.get("void_alert")
 
     def _compute_betti_deltas(
         self, betti: Tuple[int, int, int], promoted_count: int, void_alert: Optional[Dict[str, Any]]
@@ -129,13 +133,15 @@ class TopologicalDiscoveryAdapter(BaseDomainAdapter):
         return (round(de, 6), round(db, 6), round(dc, 6))
 
     def sense(self, state: SimplexState) -> Dict[str, Any]:
-        promoted = self.latest_report.get("promoted_holons", [])
-        void_alert = self.latest_report.get("void_alert")
+        promoted_count = self._pending_promoted_count
+        void_alert = self._pending_void_alert
+        self._pending_promoted_count = 0
+        self._pending_void_alert = None
         betti_list = self.latest_report.get("betti_summary", {}).get("betti", [1, 0, 0])
         betti = (int(betti_list[0]), int(betti_list[1]), int(betti_list[2]))
 
-        deltas = self._compute_betti_deltas(betti, len(promoted), void_alert)
-        variance = 0.0 if len(promoted) == 0 else min(1.0, len(promoted) * 0.25)
+        deltas = self._compute_betti_deltas(betti, promoted_count, void_alert)
+        variance = 0.0 if promoted_count == 0 else min(1.0, promoted_count * 0.25)
 
         return {
             "variance": variance,

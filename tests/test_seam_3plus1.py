@@ -97,10 +97,10 @@ def test_h2_cavity_shock_recovery_and_multistep_convergence():
         assert root.state.total_conservation == 1.0
         shear_history.append(root.state.seam_shear)
 
-        assert all(shear_history[i + 1] <= shear_history[i] + 1e-6 for i in range(len(shear_history) - 1))
-        assert root.state.seam_shear < 0.0005
-        assert child.state.seam_shear < 0.0005
-        assert math.isclose(root.state.E, EQUILIBRIUM_TARGET, abs_tol=5e-4)
+    assert all(shear_history[i + 1] <= shear_history[i] + 1e-6 for i in range(len(shear_history) - 1))
+    assert root.state.seam_shear < 0.0005
+    assert child.state.seam_shear < 0.0005
+    assert math.isclose(root.state.E, EQUILIBRIUM_TARGET, abs_tol=5e-4)
 
 
 def test_agent_swarm_router_orchestration():
