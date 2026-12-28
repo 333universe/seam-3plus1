@@ -12,7 +12,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import networkx as nx
 import numpy as np
 
-from unified_3plus1_core import (
+from .core import (
+
     BaseDomainAdapter,
     SimplexState,
     Unified3Plus1Kernel,
