@@ -75,7 +75,7 @@ def test_h2_cavity_shock_recovery_and_multistep_convergence():
 
     root.step_tree(engine.adapters)
     assert child.state.in_shock is True
-    assert root.state.in_shock is True
+    assert len(root.escalation_log) == 1
     assert root.state.seam_shear > 0.05
 
     # 2. Heal the cavity with a central Balance ('B') hub node -> Betti = [1, 0, 0]
