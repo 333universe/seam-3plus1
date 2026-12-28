@@ -63,7 +63,7 @@ def test_fibonacci_phase_precision_at_10_pow_20():
 
 def test_h2_cavity_shock_recovery_and_multistep_convergence():
     root = Unified3Plus1Kernel(profile="STANDARD")
-    engine = TopologicalHolonEngine(kernel=root, step_gain=0.04)
+    engine = TopologicalHolonEngine(kernel=root, step_gain=0.06)
 
     holon_id = "SubSystem_Holon_1"
     child = root.grow_sub_triad(holon_id, profile="STANDARD")
