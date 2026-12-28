@@ -6,9 +6,13 @@ Full verification suite for the seam_3plus1 package:
   - H2 topological cavity shock, healing & multi-step seam_shear convergence
   - AgentSwarmRouter end-to-end orchestration & custom worker hooks
   - CLI (`seam sim` and `seam bench`) smoke tests
+  - OpenAICompatibleAdapter mock HTTP payload & routing tests
 """
 from decimal import Decimal, getcontext
+import json
 import math
+from unittest.mock import patch
+
 from seam_3plus1 import (
     EQUILIBRIUM_TARGET,
     OBSERVER_SEAM,
@@ -18,6 +22,7 @@ from seam_3plus1 import (
     phase_exact,
 )
 from seam_3plus1.cli import main as cli_main
+from seam_3plus1.llm_adapter import OpenAICompatibleAdapter
 from seam_3plus1.orchestrator import AgentSwarmRouter
 
 
@@ -131,3 +136,63 @@ def test_cli_sim_and_bench_commands(capsys):
     assert cli_main(["bench", "--tokens", "500"]) == 0
     bench_out = capsys.readouterr().out
     assert "SEAM 3+1 PERFORMANCE BENCHMARK" in bench_out
+
+
+def test_openai_compatible_adapter_mock_http():
+    captured_requests = []
+
+    class FakeHTTPResponse:
+        def __init__(self, content_text: str):
+            self._body = json.dumps({
+                "choices": [{"message": {"content": content_text}}]
+            }).encode("utf-8")
+
+        def read(self) -> bytes:
+            return self._body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    def fake_urlopen(req, timeout=60.0):
+        payload = json.loads(req.data.decode("utf-8"))
+        captured_requests.append({
+            "url": req.full_url,
+            "auth": req.get_header("Authorization"),
+            "payload": payload,
+        })
+        return FakeHTTPResponse("Synthesized response grounded in 3+1 simplex weights.")
+
+    router = AgentSwarmRouter(profile="STANDARD")
+    router.register_agent("exec_1", pillar="E", label="Executor")
+    router.register_agent("ver_1", pillar="B", label="Verifier")
+    router.register_agent("exp_1", pillar="C", label="Explorer")
+
+    adapter = OpenAICompatibleAdapter(
+        model="llama3.2",
+        base_url="http://localhost:11434/v1",
+        api_key="test-key",
+        temperature=0.2,
+    )
+    adapter.bind_all(router)
+
+    with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+        tel = router.step_cycle(
+            stream_items=["chunk_alpha", "chunk_beta", "chunk_gamma"],
+            weighted_routing=False,
+        )
+
+    assert len(captured_requests) == 3
+    assert all(r["url"] == "http://localhost:11434/v1/chat/completions" for r in captured_requests)
+    assert all(r["auth"] == "Bearer test-key" for r in captured_requests)
+
+    temps = [r["payload"]["temperature"] for r in captured_requests]
+    assert any(abs(t - 0.55) < 1e-6 for t in temps)
+
+    for pillar in ("E", "B", "C"):
+        out = tel.worker_outputs[pillar]
+        assert out["processed_items"] == 1
+        assert "Synthesized response" in out["response"]
+        assert 0.40 <= out["coupling_score"] <= 0.98
