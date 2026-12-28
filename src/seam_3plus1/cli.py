@@ -25,7 +25,7 @@ def run_simulation(turns_recovery: int = 5, profile: str = "STANDARD") -> int:
     """Runs an end-to-end multi-agent simulation: healthy -> H2 echo chamber -> healed."""
     _print_header(f"SEAM 3+1 MULTI-AGENT SWARM SIMULATION (Profile: {profile})")
 
-    router = AgentSwarmRouter(profile=profile, z_cutoff=1.8, step_gain=0.04)
+    router = AgentSwarmRouter(profile=profile, z_cutoff=1.8, step_gain=0.06)
 
     # Register 6 core agents across Efficiency (E) and Change (C)
     for i in range(6):
