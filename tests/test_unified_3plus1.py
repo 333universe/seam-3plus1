@@ -144,4 +144,3 @@ def test_holon_engine_auto_wires_adapters_and_steps_tree():
     assert tree_result["node"] == "ROOT"
     assert holon_id in tree_result["children"]
     assert tree_result["children"][holon_id]["result"]["weights"]["O"] == OBSERVER_SEAM
-
