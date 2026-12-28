@@ -221,4 +221,3 @@ class AgentSwarmRouter:
             "active_edges": len(self.interactions),
             "fractal_tree": self.kernel.get_fractal_tree(),
         }
-
