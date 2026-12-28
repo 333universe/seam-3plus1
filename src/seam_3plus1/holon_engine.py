@@ -152,6 +152,7 @@ class TopologicalDiscoveryAdapter(BaseDomainAdapter):
             "STEADY_STATE": "SCAN_AND_PROMOTE_HOLONS",
         }
         return {
+            "mode": mode,
             "governance_mode": mode,
             "directive": directives.get(mode, "SCAN_AND_PROMOTE_HOLONS"),
             "weights": state.weights_dict,
