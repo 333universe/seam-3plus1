@@ -408,4 +408,3 @@ class TopologicalHolonEngine:
         self.adapters[host_key].update_report(report)
 
         return report
-
