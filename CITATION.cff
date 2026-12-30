@@ -20,12 +20,6 @@ keywords:
   - Episodic AI Memory
   - Holon Architecture
 related-resources:
-  - type: software
-    description: "Interactive visual telemetry and simulation app"
-    url: "https://github.com"
-  - type: software
-    description: "Neuro-topological discovery engine and model-free quantum stabilizer"
-    url: "https://github.com"
-  - type: software
-    description: "Production 64-bit temporal analyzer and episodic AI memory manager"
-    url: "https://github.com"
+  - type: report
+    description: "Companion technical paper"
+    url: "https://github.com/333universe/seam-3plus1/blob/main/Geometry_of_Order_3plus1_IMRaD_Paper-v2.pdf"
