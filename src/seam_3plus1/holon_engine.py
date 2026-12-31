@@ -84,8 +84,22 @@ class TopologicalDiscoveryAdapter(BaseDomainAdapter):
         self._prev_betti: Optional[Tuple[int, int, int]] = None
         self._pending_promoted_count = len(self.latest_report.get("promoted_holons", []))
         self._pending_void_alert = self.latest_report.get("void_alert")
+        self._pending_promotions = len(self.latest_report.get("promoted_holons", []))
 
     def update_report(self, report: Dict[str, Any]) -> None:
+        previous_ids = {
+            item.get("holon_id")
+            for item in self.latest_report.get("promoted_holons", [])
+            if item.get("holon_id") is not None
+        }
+        new_ids = {
+            item.get("holon_id")
+            for item in report.get("promoted_holons", [])
+            if item.get("holon_id") is not None
+        }
+        added_ids = new_ids - previous_ids
+        if added_ids:
+            self._pending_promotions = len(added_ids)
         self.latest_report = report
         self._pending_promoted_count = len(report.get("promoted_holons", []))
         self._pending_void_alert = report.get("void_alert")
@@ -142,6 +156,9 @@ class TopologicalDiscoveryAdapter(BaseDomainAdapter):
 
         deltas = self._compute_betti_deltas(betti, promoted_count, void_alert)
         variance = 0.0 if promoted_count == 0 else min(1.0, promoted_count * 0.25)
+        deltas = self._compute_betti_deltas(betti, self._pending_promotions, void_alert)
+        self._pending_promotions = 0
+        variance = 0.0 if len(promoted) == 0 else min(1.0, len(promoted) * 0.25)
 
         return {
             "variance": variance,
@@ -388,7 +405,7 @@ class TopologicalHolonEngine:
                 "missing_pillars": ["O", "B"],
                 "exposed_nodes": [{"id": n, **G_clean.nodes[n]} for n in G_clean.nodes()],
             }
-        elif len(promoted) == 0 and G_clean.number_of_nodes() >= 3:
+        elif len(cycles) == 0 and G_clean.number_of_nodes() >= 3:
             counts = {"E": 0, "B": 0, "C": 0}
             for n in G_clean.nodes():
                 p = G_clean.nodes[n]["pillar"]
