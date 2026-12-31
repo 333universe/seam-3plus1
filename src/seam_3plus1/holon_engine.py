@@ -82,6 +82,8 @@ class TopologicalDiscoveryAdapter(BaseDomainAdapter):
         self.latest_report = latest_report or {}
         self.step_gain = step_gain
         self._prev_betti: Optional[Tuple[int, int, int]] = None
+        self._pending_promoted_count = len(self.latest_report.get("promoted_holons", []))
+        self._pending_void_alert = self.latest_report.get("void_alert")
         self._pending_promotions = len(self.latest_report.get("promoted_holons", []))
 
     def update_report(self, report: Dict[str, Any]) -> None:
@@ -99,6 +101,8 @@ class TopologicalDiscoveryAdapter(BaseDomainAdapter):
         if added_ids:
             self._pending_promotions = len(added_ids)
         self.latest_report = report
+        self._pending_promoted_count = len(report.get("promoted_holons", []))
+        self._pending_void_alert = report.get("void_alert")
 
     def _compute_betti_deltas(
         self, betti: Tuple[int, int, int], promoted_count: int, void_alert: Optional[Dict[str, Any]]
@@ -159,6 +163,7 @@ class TopologicalDiscoveryAdapter(BaseDomainAdapter):
             "deltas": deltas,
             "betti": betti,
         }
+
 
     def act(self, state: SimplexState, mode: str) -> Dict[str, Any]:
         directives = {
