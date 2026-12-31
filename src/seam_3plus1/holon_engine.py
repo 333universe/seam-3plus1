@@ -147,15 +147,11 @@ class TopologicalDiscoveryAdapter(BaseDomainAdapter):
         return (round(de, 6), round(db, 6), round(dc, 6))
 
     def sense(self, state: SimplexState) -> Dict[str, Any]:
-        promoted_count = self._pending_promoted_count
-        void_alert = self._pending_void_alert
-        self._pending_promoted_count = 0
-        self._pending_void_alert = None
+        promoted = self.latest_report.get("promoted_holons", [])
+        void_alert = self.latest_report.get("void_alert")
         betti_list = self.latest_report.get("betti_summary", {}).get("betti", [1, 0, 0])
         betti = (int(betti_list[0]), int(betti_list[1]), int(betti_list[2]))
 
-        deltas = self._compute_betti_deltas(betti, promoted_count, void_alert)
-        variance = 0.0 if promoted_count == 0 else min(1.0, promoted_count * 0.25)
         deltas = self._compute_betti_deltas(betti, self._pending_promotions, void_alert)
         self._pending_promotions = 0
         variance = 0.0 if len(promoted) == 0 else min(1.0, len(promoted) * 0.25)
@@ -166,6 +162,7 @@ class TopologicalDiscoveryAdapter(BaseDomainAdapter):
             "deltas": deltas,
             "betti": betti,
         }
+
 
     def act(self, state: SimplexState, mode: str) -> Dict[str, Any]:
         directives = {
