@@ -9,6 +9,7 @@ authors:
 repository-code: "https://github.com/333universe/seam-3plus1"
 license: MIT
 version: 1.0.0
+doi: 10.5281/zenodo.25818814
 date-released: 2026-12-29
 keywords:
   - Viable System Model
