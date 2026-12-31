@@ -1,6 +1,6 @@
 # seam-3plus1
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25818814.svg)]
-(https://doi.org/10.5281/zenodo.25818814)
+(https://doi.org10.5281/zenodo.25818814)
 
 **Conserved 3+1 barycentric simplex kernel with exact Fibonacci sieve routing and $\mathbb{Z}_2$ topological holon discovery.**
 
